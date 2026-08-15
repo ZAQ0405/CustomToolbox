@@ -1,0 +1,17 @@
+{
+  "specVersion": "1.0",
+  "id": "com.example.demo-native",
+  "name": "原生插件示例",
+  "version": "1.0.0",
+  "type": "native",
+  "description": "Native 类型插件示例：独立进程 + stdio JSON-RPC 通信",
+  "author": { "name": "CustomToolbox Team" },
+  "category": "system",
+  "industries": ["general"],
+  "entry": {
+    "main": "bin/demo-native.exe",
+    "protocol": "jsonrpc-stdio",
+    "lifecycle": "on-demand"
+  },
+  "permissions": ["notification"]
+}

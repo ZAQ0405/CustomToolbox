@@ -1,0 +1,19 @@
+{
+  "specVersion": "1.0",
+  "id": "com.example.demo-shortcut",
+  "name": "快捷启动示例",
+  "version": "1.0.0",
+  "type": "shortcut",
+  "description": "Shortcut 类型插件示例：软件启动、网址打开、脚本执行",
+  "author": { "name": "CustomToolbox Team" },
+  "category": "productivity",
+  "industries": ["general"],
+  "entry": {
+    "actions": [
+      { "label": "记事本", "exec": "C:\\Windows\\System32\\notepad.exe" },
+      { "label": "工具箱文档", "url": "https://u-tools.cn" },
+      { "label": "清理临时文件", "exec": "scripts\\clean.bat" }
+    ]
+  },
+  "permissions": ["shell:launch", "shell:open"]
+}

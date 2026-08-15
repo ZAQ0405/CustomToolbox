@@ -1,0 +1,57 @@
+[package]
+name = "custom-toolbox"
+version = "0.4.1"
+description = "纯底座模块化工具箱：功能完全空白，全部由插件导入"
+authors = ["CustomToolbox"]
+edition = "2021"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "custom_toolbox_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-opener = "2"
+tauri-plugin-dialog = "2"  # 曾因静态导入 comctl32 v6 入口点（TaskDialogIndirect）导致测试二进制 0xc0000139 而移除；
+                           # 现 build.rs 已通过 /MANIFESTINPUT 为所有链接产物（bin+test）统一注入 v6 清单，可安全恢复
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-autostart = "2"
+# tauri-plugin-notification = "2"  # 暂摘除：winrt 依赖导致测试进程 0xc0000139，诊断中
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+semver = "1"
+zip = "2"
+rusqlite = { version = "0.32", features = ["bundled"] }
+tempfile = "3"
+windows = { version = "0.61", features = [
+  "Win32_Foundation",
+  "Win32_Security",
+  "Win32_System_Pipes",
+  "Win32_System_IO",
+  "Win32_Storage_FileSystem",
+  "Win32_System_Threading",
+  "Win32_Graphics_Gdi",
+  "Win32_UI_WindowsAndMessaging",
+  "Win32_Storage_Xps",
+  "Win32_System_Ole",
+  "Win32_System_Registry",
+  "Win32_System_Memory",
+  "Win32_System_Diagnostics_Debug",
+  "Win32_System_Variant",
+  "Win32_UI_Shell",
+  "Win32_UI_Controls",
+  "Win32_UI_Controls_Dialogs"
+] }
+base64 = "0.22"
+ureq = "2"
+# tiny_http = "0.12"  # 诊断中
+
+[dev-dependencies]

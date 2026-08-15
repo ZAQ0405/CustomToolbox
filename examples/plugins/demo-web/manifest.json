@@ -1,0 +1,27 @@
+{
+  "specVersion": "1.0",
+  "id": "com.example.demo-web",
+  "name": "网页工具示例",
+  "version": "1.0.0",
+  "type": "web",
+  "description": "Web 类型插件示例：演示 toolbox 桥（通知/存储/关闭）",
+  "author": { "name": "CustomToolbox Team" },
+  "category": "productivity",
+  "industries": ["general"],
+  "entry": {
+    "main": "index.html",
+    "window": { "width": 720, "height": 480, "resizable": true }
+  },
+  "permissions": ["notification"],
+  "theme": {
+    "name": "深蓝星际",
+    "wallpaper": "theme/wallpaper.svg",
+    "colors": {
+      "bg": "#1a237e",
+      "bgPanel": "#20294f",
+      "accent": "#7c9cff",
+      "text": "#e8ecff",
+      "textSecondary": "#9aa7d8"
+    }
+  }
+}

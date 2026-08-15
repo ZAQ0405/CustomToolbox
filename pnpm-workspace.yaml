@@ -1,0 +1,4 @@
+# pnpm 11+ 全局设置的新家（原 package.json > pnpm 字段已废弃）
+# esbuild 需要运行 postinstall 安装平台二进制
+allowBuilds:
+  esbuild: true

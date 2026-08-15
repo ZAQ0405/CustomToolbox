@@ -1,0 +1,12 @@
+[package]
+name = "demo-native"
+version = "1.0.0"
+edition = "2021"
+description = "Native 插件示例：stdio JSON-RPC 客户端"
+
+[[bin]]
+name = "demo-native"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = "1"

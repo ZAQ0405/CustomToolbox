@@ -1,0 +1,14 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "宿主 UI 专用 capability（main 面板 + search 搜索窗）；插件窗口一律不列入 windows 列表",
+  "windows": [
+    "main",
+    "search"
+  ],
+  "permissions": [
+    "core:default",
+    "opener:default",
+    "dialog:allow-open"
+  ]
+}

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<title>应用搜索</title>
+<style>
+  body { margin: 0; background: #f5f6f8; color: #222; font-family: "Microsoft YaHei", sans-serif; }
+  .wrap { max-width: 640px; margin: 24px auto; padding: 0 16px; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  .sub { color: #888; font-size: 12px; margin-bottom: 12px; }
+  #q {
+    width: 100%; box-sizing: border-box; padding: 10px 14px; font-size: 14px;
+    border: 1px solid #d5d8de; border-radius: 8px; outline: none;
+  }
+  #q:focus { border-color: #4facfe; }
+  #list { list-style: none; margin: 12px 0 0; padding: 0; }
+  .item {
+    display: flex; align-items: center; gap: 10px; background: #fff;
+    border: 1px solid #ececf0; border-radius: 8px; padding: 9px 12px; margin-bottom: 6px;
+  }
+  .item:hover { border-color: #4facfe; }
+  .name { flex: 1; font-size: 14px; cursor: pointer; }
+  .name:hover { color: #4facfe; }
+  .key {
+    font-size: 12px; color: #0a84ff; background: #eef4ff; border-radius: 4px;
+    padding: 2px 8px; cursor: pointer; user-select: none; white-space: nowrap;
+  }
+  .key.hint { color: #999; background: #f0f0f2; }
+  #empty { color: #999; font-size: 13px; text-align: center; margin-top: 30px; }
+  #bind-tip {
+    position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+    background: rgba(0,0,0,0.75); color: #fff; font-size: 13px; padding: 8px 16px;
+    border-radius: 7px; display: none; z-index: 10;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🔍 应用搜索</h1>
+  <div class="sub">搜索 Windows 已安装应用 · 点击名称启动 · 点击「绑定」设置组合键快速打开</div>
+  <input id="q" placeholder="输入应用名称搜索…" autocomplete="off" autofocus />
+  <ul id="list"></ul>
+  <div id="empty">未找到匹配的应用</div>
+</div>
+<div id="bind-tip"></div>
+
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const q = $("q"), list = $("list"), empty = $("empty"), tip = $("bind-tip");
+  let apps = [];
+  let binding = null; // 等待按键绑定的应用 path
+
+  function bridge(api, payload) {
+    const m = location.pathname.match(/^\/([^/]+)\//);
+    const pid = m ? m[1] : "";
+    return fetch(location.origin + "/" + pid + "/bridge/" + api, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload || {}),
+    }).then((r) => r.json());
+  }
+
+  async function load() {
+    const r = await bridge("apps/list", {});
+    apps = r.apps || [];
+    render();
+  }
+
+  function render() {
+    const kw = q.value.trim().toLowerCase();
+    const filtered = kw ? apps.filter((a) => a.name.toLowerCase().includes(kw)) : apps;
+    list.innerHTML = "";
+    empty.style.display = filtered.length ? "none" : "block";
+    for (const a of filtered.slice(0, 100)) {
+      const li = document.createElement("li");
+      li.className = "item";
+      const name = document.createElement("div");
+      name.className = "name";
+      name.textContent = a.name;
+      name.onclick = () => launch(a);
+      li.appendChild(name);
+      const keyBtn = document.createElement("div");
+      keyBtn.className = "key" + (a.key ? "" : " hint");
+      keyBtn.textContent = a.key || "绑定快捷键";
+      keyBtn.title = a.key ? "点击解绑" : "点击绑定快捷键";
+      keyBtn.onclick = () => toggleBind(a);
+      li.appendChild(keyBtn);
+      list.appendChild(li);
+    }
+  }
+
+  async function launch(a) {
+    await bridge("apps/launch", { path: a.path });
+  }
+
+  async function toggleBind(a) {
+    if (a.key) {
+      await bridge("apps/unbind-shortcut", { path: a.path });
+      await load();
+      return;
+    }
+    binding = a.path;
+    showTip("请按下要绑定的组合键（如 Ctrl+Alt+N）… Esc 取消");
+  }
+
+  function showTip(t) {
+    tip.textContent = t;
+    tip.style.display = "block";
+    clearTimeout(window.__tipTimer);
+    window.__tipTimer = setTimeout(() => (tip.style.display = "none"), 2500);
+  }
+
+  q.addEventListener("input", render);
+
+  document.addEventListener("keydown", async (e) => {
+    if (!binding) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.key === "Escape") {
+      binding = null;
+      return;
+    }
+    if (["Control", "Alt", "Shift", "Meta"].includes(e.key)) return;
+    const parts = [];
+    if (e.ctrlKey) parts.push("Ctrl");
+    if (e.altKey) parts.push("Alt");
+    if (e.shiftKey) parts.push("Shift");
+    parts.push(e.key.length === 1 ? e.key.toUpperCase() : e.key);
+    if (parts.length < 2) return;
+    const keyStr = parts.join("+");
+    const r = await bridge("apps/bind-shortcut", { path: binding, key: keyStr });
+    if (r.error) {
+      showTip("绑定失败：" + r.error);
+    } else {
+      showTip("✅ 已绑定 " + keyStr);
+      binding = null;
+      await load();
+    }
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>

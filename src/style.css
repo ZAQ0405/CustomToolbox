@@ -1,0 +1,60 @@
+/* 定制化工具箱 · 全局样式 */
+
+:root {
+  --bg: #f7f7f9;
+  --bg-panel: #ffffff;
+  --border: #e4e4e9;
+  --text: #1f2329;
+  --text-secondary: #8a8f99;
+  --accent: #4f6ef2;
+  --accent-soft: rgba(79, 110, 242, 0.1);
+  --card-bg: #ffffff;
+  --card-hover: #f0f2ff;
+  /* 主题系统（插件可覆盖）：壁纸由宿主注入 */
+  --wallpaper-image: none;
+
+  font-family: "Microsoft YaHei", "Segoe UI", Inter, Avenir, Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+  background-color: var(--bg);
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  overflow: hidden;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1e1f24;
+    --bg-panel: #26272e;
+    --border: #35363e;
+    --text: #e8e8ea;
+    --text-secondary: #8d8f98;
+    --accent: #6b84ff;
+    --accent-soft: rgba(107, 132, 255, 0.16);
+    --card-bg: #2b2c34;
+    --card-hover: #31334a;
+  }
+}
+
+/* 面板拖拽区域（Tauri 无边框窗口用，保留系统标题栏时无实际作用） */
+[data-tauri-drag-region] {
+  -webkit-user-select: none;
+  user-select: none;
+}

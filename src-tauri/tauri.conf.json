@@ -1,0 +1,74 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "CustomToolbox",
+  "version": "0.4.1",
+  "identifier": "com.customtoolbox.app",
+  "build": {
+    "beforeDevCommand": "pnpm dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "pnpm build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "定制化工具箱",
+        "width": 900,
+        "height": 640,
+        "minWidth": 640,
+        "minHeight": 480,
+        "center": true,
+        "visible": false
+      },
+      {
+        "label": "search",
+        "title": "搜索",
+        "url": "search.html",
+        "width": 540,
+        "height": 460,
+        "visible": false,
+        "decorations": false,
+        "resizable": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "center": true
+      },
+      {
+        "label": "overlay",
+        "title": "overlay",
+        "url": "overlay-idle.html",
+        "width": 800,
+        "height": 600,
+        "visible": false,
+        "decorations": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "fullscreen": true,
+        "transparent": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "resources": [
+      "resources/**/*"
+    ],
+    "category": "Productivity",
+    "shortDescription": "纯底座模块化工具箱",
+    "longDescription": "功能完全空白的模块化可视化工具箱：所有工具由插件导入，支持快捷启动、网页插件、原生插件与行业工具包。",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  }
+}

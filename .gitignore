@@ -1,0 +1,42 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# 构建产物
+src-tauri/target/
+
+# 插件打包产物（发布走 GitHub Releases 资产）
+examples/plugins/*.zip
+examples/plugins/desktop-tidy-launcher/DesktopTidyBox/
+
+# 旧版桌面插件（已废弃）
+examples/plugins/desktop-organizer/
+examples/plugins/.mimosa/
+
+# 本地/IDE/调试残留
+.zcode/
+.mimosa/
+.tmp-ffmpeg/
+.tmp-*
+src-tauri/runout.txt

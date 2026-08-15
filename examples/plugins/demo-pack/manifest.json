@@ -1,0 +1,19 @@
+{
+  "specVersion": "1.0",
+  "id": "com.example.demo-pack",
+  "name": "通用办公工具包",
+  "version": "1.0.0",
+  "type": "pack",
+  "description": "行业工具包示例：一键安装「快捷启动」与「网页工具」并归入同一分组",
+  "author": { "name": "CustomToolbox Team" },
+  "industries": ["general"],
+  "entry": {
+    "pack": {
+      "dependencies": [
+        { "id": "com.example.demo-shortcut", "path": "bundled/demo-shortcut.zip" },
+        { "id": "com.example.demo-web", "url": "http://127.0.0.1:8765/demo-web.zip" }
+      ],
+      "group": { "name": "通用办公" }
+    }
+  }
+}

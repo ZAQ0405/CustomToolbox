@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>网页工具示例</title>
+    <style>
+      body {
+        font-family: "Microsoft YaHei", sans-serif;
+        margin: 0;
+        padding: 24px;
+        background: #f7f7f9;
+        color: #1f2329;
+      }
+      h1 {
+        font-size: 18px;
+        margin: 0 0 4px;
+      }
+      p.sub {
+        color: #8a8f99;
+        font-size: 12px;
+        margin: 0 0 20px;
+      }
+      .row {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 12px;
+        align-items: center;
+      }
+      button {
+        padding: 8px 16px;
+        border: 1px solid #d0d0d8;
+        border-radius: 8px;
+        background: #fff;
+        cursor: pointer;
+        font-size: 13px;
+      }
+      button:hover {
+        border-color: #4f6ef2;
+        color: #4f6ef2;
+      }
+      #log {
+        background: #fff;
+        border: 1px solid #e4e4e9;
+        border-radius: 10px;
+        padding: 12px;
+        font-size: 12px;
+        min-height: 120px;
+        white-space: pre-wrap;
+        font-family: Consolas, monospace;
+      }
+      #count {
+        font-weight: 600;
+        color: #4f6ef2;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>网页工具示例</h1>
+    <p class="sub">演示 toolbox 桥：通知、私有存储、关闭窗口。此页面运行在隔离沙盒中。</p>
+
+    <div class="row">
+      <button id="btn-ping">桥连通性 (ping)</button>
+      <button id="btn-notify">发系统通知</button>
+      <button id="btn-store">计数 +1（存储）</button>
+      <button id="btn-close">关闭窗口</button>
+    </div>
+    <p>当前计数：<span id="count">-</span></p>
+    <div id="log">（操作日志将显示在这里）</div>
+
+    <script>
+      // 桥由宿主注入（window.toolbox），此处直接调用
+      const log = (msg) => {
+        const el = document.getElementById("log");
+        el.textContent = new Date().toLocaleTimeString() + "  " + msg + "\n" + el.textContent;
+      };
+
+      document.getElementById("btn-ping").onclick = async () => {
+        const r = await window.toolbox.ping();
+        log("ping → " + JSON.stringify(r));
+      };
+
+      document.getElementById("btn-notify").onclick = async () => {
+        const r = await window.toolbox.notify("定制化工具箱", "来自网页插件的系统通知");
+        log("notify → " + JSON.stringify(r));
+      };
+
+      document.getElementById("btn-store").onclick = async () => {
+        const cur = await window.toolbox.storage.get("count");
+        const n = (typeof cur === "number" ? cur : 0) + 1;
+        await window.toolbox.storage.set("count", n);
+        document.getElementById("count").textContent = n;
+        log("storage.set(count=" + n + ")");
+      };
+
+      document.getElementById("btn-close").onclick = async () => {
+        log("window.close()");
+        await window.toolbox.close();
+      };
+
+      // 初始化：读取存储的计数
+      window.toolbox.storage.get("count").then((n) => {
+        document.getElementById("count").textContent = typeof n === "number" ? n : 0;
+      });
+    </script>
+  </body>
+</html>
