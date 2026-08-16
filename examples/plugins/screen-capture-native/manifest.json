@@ -2,19 +2,35 @@
   "specVersion": "1.0",
   "id": "com.toolbox.screencapture",
   "name": "截图助手",
-  "version": "2.5.8",
+  "version": "2.5.9",
   "type": "shortcut",
-  "description": "集成 ScreenCapture 截图：窗口/选区/全屏截图、滚动长截屏、标注与裁剪（开源 xland/ScreenCapture v2.5.8）",
-  "author": { "name": "xland (LiuXiaoLun)" },
+  "description": "集成 ScreenCapture 截图：窗口/选区/全屏截图、滚动长截屏、标注与裁剪（开源 xland/ScreenCapture v2.5.9）",
+  "author": {
+    "name": "xland (LiuXiaoLun)"
+  },
   "category": "productivity",
-  "industries": ["general"],
+  "industries": [
+    "general"
+  ],
   "entry": {
     "actions": [
-      { "label": "开始截图", "exec": "bin\\ScreenCapture.exe", "args": ["tray=false"] }
+      {
+        "label": "开始截图",
+        "exec": "bin\\ScreenCapture.exe",
+        "args": [
+          "tray=false"
+        ]
+      }
     ]
   },
-  "permissions": ["shell:launch"],
+  "permissions": [
+    "shell:launch"
+  ],
   "shortcuts": [
-    { "id": "capture", "label": "开始截图", "defaultKey": "Ctrl+Shift+A" }
+    {
+      "id": "capture",
+      "label": "开始截图",
+      "defaultKey": "PrintScreen"
+    }
   ]
 }

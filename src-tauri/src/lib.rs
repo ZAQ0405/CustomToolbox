@@ -424,62 +424,143 @@ fn plugin_id_by_label(conn: &rusqlite::Connection, label: &str) -> Option<String
         .find(|id| id.replace('.', "_") == label)
 }
 
-/// 预装宿主内置插件（应用搜索等），仅首次注册，不覆盖用户安装版本
+/// 预装宿主内置插件（应用搜索 / 桌面收纳盒 / 截图助手），仅首次注册，不覆盖用户安装版本。
+/// 卸载重装工具箱后自动恢复，插件可执行文件随安装包分发（不再依赖手动导入 zip）。
 #[cfg(not(test))]
 fn preload_builtin_plugin(app: &tauri::AppHandle, root: &Path) {
-    const BUILTIN_ID: &str = "com.toolbox.app-launcher";
+    /// (资源子目录, 内置插件 id)
+    const BUILTINS: &[(&str, &str)] = &[
+        ("app-launcher", "com.toolbox.app-launcher"),
+        ("desktop-tidy-launcher", "com.toolbox.desktop-tidy"),
+        ("screencapture", "com.toolbox.screencapture"),
+    ];
     let Ok(conn) = registry::open(root) else { return };
-    if registry::get(&conn, BUILTIN_ID).ok().flatten().is_some() {
-        return;
+    for (sub, builtin_id) in BUILTINS {
+        // 已存在（用户安装/上次预装）→ 不覆盖
+        if registry::get(&conn, builtin_id).ok().flatten().is_some() {
+            continue;
+        }
+        // 内置插件目录候选：
+        // 1) 安装版/便携版：resource_dir()（实测 = exe 目录）下 resources/{sub}
+        // 2) 兼容：resource_dir()/{sub}（个别版本返回含 resources 的路径）
+        // 3) dev：CARGO_MANIFEST_DIR/resources/{sub}
+        let mut dir = app
+            .path()
+            .resource_dir()
+            .ok()
+            .map(|d| d.join("resources").join(sub))
+            .filter(|d| d.is_dir());
+        if dir.is_none() {
+            dir = app
+                .path()
+                .resource_dir()
+                .ok()
+                .map(|d| d.join(sub))
+                .filter(|d| d.is_dir());
+        }
+        if dir.is_none() {
+            let fallback = Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("resources/{sub}"));
+            if fallback.is_dir() {
+                dir = Some(fallback);
+            }
+        }
+        let Some(dir) = dir else { continue };
+        if !dir.join("manifest.json").is_file() {
+            continue;
+        }
+        // 从内置包 manifest 读取，整包注册（root 指向资源目录，随安装包分发）
+        let Ok(manifest) = plugin::manifest::Manifest::load_from_dir(&dir) else {
+            eprintln!("[builtin] {sub} manifest 解析失败，跳过");
+            continue;
+        };
+        let plugin = StoredPlugin {
+            id: manifest.id.clone(),
+            name: manifest.name.clone(),
+            version: manifest.version.clone(),
+            plugin_type: manifest.plugin_type.to_string(),
+            description: manifest.description.clone(),
+            category: manifest.category.clone(),
+            group: None,
+            installed_at: "0".into(),
+            enabled: true,
+            granted_permissions: manifest.permissions.clone(),
+            manifest_json: serde_json::to_string(&manifest).unwrap_or_default(),
+            root: dir.display().to_string(),
+            auto_start: false,
+            exit_on_close: false,
+        };
+        let _ = registry::insert(&conn, &plugin);
+        println!("[builtin] 预装插件 {}", manifest.id);
     }
-    // 资源目录：打包后 = 资源目录；dev = 项目 resources 目录
-    let mut dir = app
-        .path()
-        .resource_dir()
-        .ok()
-        .map(|d| d.join("app-launcher"));
-    if dir.as_ref().map(|d| !d.is_dir()).unwrap_or(true) {
-        let fallback = Path::new(env!("CARGO_MANIFEST_DIR")).join("resources/app-launcher");
-        if fallback.is_dir() {
-            dir = Some(fallback);
+}
+
+/// 宿主退出时关闭全部插件进程：遍历启用插件的 manifest，
+/// 收集 shortcut 动作与 native 入口的可执行文件名（如 DesktopTidyBox.exe、ScreenCapture.exe），
+/// 逐个 taskkill /F /IM。web 插件窗口随宿主销毁，无需处理。
+#[cfg(not(test))]
+fn kill_plugin_processes(app: &tauri::AppHandle) {
+    let Ok(root) = data_root(app) else { return };
+    let Ok(conn) = registry::open(&root) else { return };
+    let Ok(list) = registry::list(&conn) else { return };
+    let mut seen = std::collections::HashSet::new();
+    for p in list {
+        if !p.enabled {
+            continue;
+        }
+        let Ok(manifest) = serde_json::from_str::<plugin::manifest::Manifest>(&p.manifest_json) else {
+            continue;
+        };
+        let names: Vec<String> = match manifest.plugin_type.to_string().as_str() {
+            "shortcut" => manifest
+                .entry
+                .actions
+                .iter()
+                .filter_map(|a| a.exec.as_ref())
+                .map(|e| {
+                    Path::new(e)
+                        .file_name()
+                        .map(|f| f.to_string_lossy().into_owned())
+                        .unwrap_or_default()
+                })
+                .filter(|n| !n.is_empty())
+                .collect(),
+            "native" => manifest
+                .entry
+                .main
+                .as_ref()
+                .map(|m| {
+                    Path::new(m)
+                        .file_name()
+                        .map(|f| f.to_string_lossy().into_owned())
+                        .unwrap_or_default()
+                })
+                .into_iter()
+                .filter(|n| !n.is_empty())
+                .collect::<Vec<_>>(),
+            _ => Vec::new(),
+        };
+        for name in names {
+            if seen.insert(name.clone()) {
+                let _ = std::process::Command::new("taskkill")
+                    .args(["/F", "/IM", &name])
+                    .spawn();
+                eprintln!("[quit] 关闭插件进程 {name}");
+            }
         }
     }
-    let Some(dir) = dir else { return };
-    if !dir.join("index.html").is_file() {
-        return;
+    // native 插件：停止宿主管理的进程（taskkill 兜底外，清理内部句柄）
+    let host = app.state::<NativeHost>();
+    let ids: Vec<String> = registry::list(&conn)
+        .map(|list| {
+            list.into_iter()
+                .filter(|p| p.plugin_type == "native" && p.enabled)
+                .map(|p| p.id)
+                .collect()
+        })
+        .unwrap_or_default();
+    for id in ids {
+        let _ = host.stop_plugin(&id);
     }
-    let manifest_json = serde_json::json!({
-        "specVersion": "1.0",
-        "id": BUILTIN_ID,
-        "name": "应用搜索",
-        "version": "1.0.0",
-        "type": "web",
-        "description": "搜索 Windows 已安装应用并快速启动，支持为应用绑定组合键",
-        "author": { "name": "CustomToolbox" },
-        "category": "system",
-        "industries": ["general"],
-        "entry": { "main": "index.html", "window": { "width": 680, "height": 520 } },
-        "permissions": ["apps:search", "shell:launch"]
-    })
-    .to_string();
-    let plugin = StoredPlugin {
-        id: BUILTIN_ID.into(),
-        name: "应用搜索".into(),
-        version: "1.0.0".into(),
-        plugin_type: "web".into(),
-        description: Some("搜索 Windows 已安装应用并快速启动，支持为应用绑定组合键".into()),
-        category: Some("system".into()),
-        group: None,
-        installed_at: "0".into(),
-        enabled: true,
-        granted_permissions: vec!["apps:search".into(), "shell:launch".into()],
-        manifest_json,
-        root: dir.display().to_string(),
-        auto_start: false,
-        exit_on_close: false,
-    };
-    let _ = registry::insert(&conn, &plugin);
-    println!("[builtin] 预装应用搜索插件");
 }
 
 /// 按类型唤起插件（自启动/快捷键共用）
@@ -965,7 +1046,12 @@ fn setup_tray(app: &tauri::App) -> tauri::Result<()> {
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id.as_ref() {
             "show" => show_main_window(app),
-            "quit" => app.exit(0),
+            "quit" => {
+                // 退出前先关闭全部插件进程（用户要求：工具箱退出，插件一并退出）
+                #[cfg(not(test))]
+                kill_plugin_processes(app);
+                app.exit(0);
+            }
             _ => {}
         })
         .on_tray_icon_event(|tray, event| {

@@ -1,0 +1,13 @@
+{
+  "specVersion": "1.0",
+  "id": "com.toolbox.app-launcher",
+  "name": "应用搜索",
+  "version": "1.0.0",
+  "type": "web",
+  "description": "搜索 Windows 已安装应用并快速启动，支持为应用绑定组合键",
+  "author": { "name": "CustomToolbox" },
+  "category": "system",
+  "industries": ["general"],
+  "entry": { "main": "index.html", "window": { "width": 680, "height": 520 } },
+  "permissions": ["apps:search", "shell:launch"]
+}

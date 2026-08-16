@@ -1,0 +1,35 @@
+{
+  "specVersion": "1.0",
+  "id": "com.toolbox.desktop-tidy",
+  "name": "桌面收纳盒",
+  "version": "1.3.2",
+  "type": "shortcut",
+  "description": "单纯的桌面收纳整理：①拖入自动打开盒子文件夹(全区域) ②工具箱单击打开应用、双击新建盒子 ③双击桌面空白隐藏/显示 ④贴屏幕边缘自动折叠(5px细条) ⑤外观面板调颜色不透明度(仅背景) ⑥边缘拖拽调整尺寸 ⑦文件移入盒子目录自动刷新 ⑧盒子窗口隐藏(不进Alt+Tab/任务栏)",
+  "author": {
+    "name": "CustomToolbox"
+  },
+  "category": "system",
+  "industries": [
+    "general"
+  ],
+  "entry": {
+    "actions": [
+      {
+        "label": "打开桌面收纳盒",
+        "exec": "DesktopTidyBox/DesktopTidyBox.exe"
+      },
+      {
+        "label": "新建盒子",
+        "exec": "DesktopTidyBox/DesktopTidyBox.exe",
+        "args": [
+          "--new-box"
+        ]
+      }
+    ]
+  },
+  "doubleClickLaunch": true,
+  "minHostVersion": "0.4.0",
+  "permissions": [
+    "shell:launch"
+  ]
+}

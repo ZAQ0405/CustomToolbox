@@ -1,6 +1,6 @@
 [package]
 name = "custom-toolbox"
-version = "0.4.1"
+version = "0.5.0"
 description = "纯底座模块化工具箱：功能完全空白，全部由插件导入"
 authors = ["CustomToolbox"]
 edition = "2021"

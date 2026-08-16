@@ -31,6 +31,7 @@ pub enum RunError {
     Registry(registry::RegistryError),
     Open { target: String, source: String },
     AdminUnsupported { target: String },
+    ExecMissing { plugin: String, target: String },
 }
 
 impl fmt::Display for RunError {
@@ -47,6 +48,10 @@ impl fmt::Display for RunError {
             RunError::AdminUnsupported { target } => {
                 write!(f, "「{target}」请求提权启动暂不支持（M1 限制，后续版本提供）")
             }
+            RunError::ExecMissing { plugin, target } => write!(
+                f,
+                "插件「{plugin}」的程序文件缺失：{target}（可能被杀毒软件删除。请重新导入插件包，或重新安装工具箱恢复内置插件）"
+            ),
         }
     }
 }
@@ -120,6 +125,13 @@ fn run_exec(root: &str, exec: &str, action: &ShortcutAction) -> Result<(), RunEr
 
     let path = resolve_target(root, exec);
     let path_str = path.to_string_lossy().into_owned();
+    // 启动前校验可执行文件存在：缺失时给出明确指引（被杀软删除 / 安装不完整）
+    if !path.is_file() {
+        return Err(RunError::ExecMissing {
+            plugin: action.label.clone(),
+            target: path_str,
+        });
+    }
     if action.args.is_empty() {
         tauri_plugin_opener::open_path(&path, None::<&str>).map_err(|e| RunError::Open {
             target: path_str,
