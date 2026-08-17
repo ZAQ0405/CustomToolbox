@@ -10,6 +10,7 @@
 
 - 最新安装包：见 [Releases](https://github.com/ZAQ0405/) 页面 `CustomToolbox_0.4.1_x64-setup.exe`
 - 插件包（桌面收纳盒 / 截图助手 / 示例插件）：见 Releases 附件，安装 = 拖入面板或点「+」导入
+- 移动云盘下载方式（不限速下载，但是建议使用手机转存，pc端好像有点问题）：https://yun.139.com/shareweb/#/w/i/2wFGwQDEijBia
 
 ## 功能特性
 
